@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "32998153192",
+    "project_id": "lyrics-5ffd9",
+    "storage_bucket": "lyrics-5ffd9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:32998153192:android:fe445149a5a8a6fabbe25d",
+        "android_client_info": {
+          "package_name": "com.example.lyrics"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_vX0z2ITx_oot-kBO1FlLNBgHV4F2VxU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
