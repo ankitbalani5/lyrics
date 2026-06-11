@@ -10,31 +10,68 @@ class Bhajan extends StatefulWidget {
 }
 
 class _BhajanState extends State<Bhajan> {
+  double fontSize = 18;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(iconTheme: IconThemeData(
-        color: Colors.white, //change your color here
-      ),
-        backgroundColor: Colors.black,
-        title: Text(widget.name, style: TextStyle(color: Colors.white, fontSize: 20),),
 
-        // titleTextStyle: ,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        iconTheme: const IconThemeData(
+          color: Colors.white,
+        ),
+        title: Text(
+          widget.name,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.remove),
+            onPressed: () {
+              if (fontSize > 12) {
+                setState(() {
+                  fontSize -= 2;
+                });
+              }
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () {
+              if (fontSize < 40) {
+                setState(() {
+                  fontSize += 2;
+                });
+              }
+            },
+          ),
+        ],
       ),
+
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         child: SingleChildScrollView(
-          child: SafeArea(
-            child: Column(
-              children: [
-                // SizedBox(height: 20,),
-                // Text(widget.name, style: TextStyle(color: Colors.white, fontSize: 20),),
-                SizedBox(height: 40,),
-                Text(widget.bhajan, style: TextStyle(color: Colors.white70, fontSize: 16),),
-                SizedBox(height: 40,),
-              ],
-            ),
+          child: Column(
+            children: [
+              const SizedBox(height: 30),
+
+              Text(
+                widget.bhajan,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: fontSize,
+                  height: 1.8,
+                ),
+              ),
+
+              const SizedBox(height: 40),
+            ],
           ),
         ),
       ),

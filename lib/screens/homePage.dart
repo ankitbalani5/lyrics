@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:lyrics/screens/bhajan.dart';
+import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 import 'addBhajan.dart';
 
@@ -13,6 +14,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
+  final RefreshController _refreshController = RefreshController(initialRefresh: false);
 
   final List<DocumentSnapshot> bhajans = [];
 
@@ -34,20 +36,31 @@ class _HomePageState extends State<HomePage> {
     'Holi',
   ];
 
+  Future<void> _onRefresh() async {
+    lastDocument = null;
+    hasMore = true;
+    bhajans.clear();
+
+    await fetchBhajans();
+
+    _refreshController.refreshCompleted();
+  }
+
+  Future<void> _onLoading() async {
+    if (hasMore) {
+      await fetchBhajans();
+      _refreshController.loadComplete();
+    } else {
+      _refreshController.loadNoData();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
 
     fetchBhajans();
 
-    _scrollController.addListener(() {
-      if (_scrollController.position.pixels >=
-          _scrollController.position.maxScrollExtent - 200 &&
-          !isLoading &&
-          hasMore) {
-        fetchBhajans();
-      }
-    });
   }
 
   Future<void> fetchBhajans({bool isRefresh = false}) async {
@@ -310,17 +323,12 @@ class _HomePageState extends State<HomePage> {
                   SizedBox(
                     height: 42,
                     child: ListView.builder(
-                      scrollDirection:
-                      Axis.horizontal,
+                      scrollDirection: Axis.horizontal,
                       itemCount: categories.length,
-                      itemBuilder:
-                          (context, index) {
-                        final category =
-                        categories[index];
+                      itemBuilder: (context, index) {
+                        final category = categories[index];
 
-                        final isSelected =
-                            selectedCategory ==
-                                category;
+                        final isSelected = selectedCategory == category;
 
                         return GestureDetector(
                           onTap: () async {
@@ -329,9 +337,7 @@ class _HomePageState extends State<HomePage> {
                                   category;
                             });
 
-                            await fetchBhajans(
-                              isRefresh: true,
-                            );
+                            await _onRefresh();
                           },
                           child: Container(
                             margin:
@@ -376,184 +382,171 @@ class _HomePageState extends State<HomePage> {
 
                   // LIST
                   Expanded(
-                    child:
-                    filteredBhajans.isEmpty &&
-                        !isLoading
-                        ? const Center(
-                      child: Text(
-                        'No Bhajans Found',
-                        style: TextStyle(
-                          color:
-                          Colors.white,
-                          fontSize: 16,
+                    child: SmartRefresher(
+                      controller: _refreshController,
+                      enablePullDown: true,
+                      enablePullUp: hasMore,
+                      onRefresh: _onRefresh,
+                      onLoading: _onLoading,
+                      child: filteredBhajans.isEmpty && !isLoading
+                          ? const Center(
+                        child: Text(
+                          'No Bhajans Found',
+                          style: TextStyle(
+                            color:
+                            Colors.white,
+                            fontSize: 16,
+                          ),
                         ),
-                      ),
-                    )
-                        : ListView.builder(
-                      controller:
-                      _scrollController,
-                      itemCount:
-                      filteredBhajans
-                          .length +
-                          1,
-                      itemBuilder:
-                          (context,
-                          index) {
-                        if (index <
-                            filteredBhajans
-                                .length) {
-                          final data =
-                          filteredBhajans[
-                          index]
-                              .data()
-                          as Map<
-                              String,
-                              dynamic>;
-
-                          return Card(
-                            color: Colors
-                                .white
-                                .withOpacity(
-                              0.12,
-                            ),
-                            elevation: 0,
-                            margin:
-                            const EdgeInsets.only(
-                              bottom: 15,
-                            ),
-                            shape:
-                            RoundedRectangleBorder(
-                              borderRadius:
-                              BorderRadius.circular(
-                                20,
+                      )
+                          : ListView.builder(
+                        controller: _scrollController,
+                        itemCount: filteredBhajans.length + 1,
+                        itemBuilder: (context, index) {
+                          if (index < filteredBhajans.length) {
+                            final data = filteredBhajans[index].data() as Map<String, dynamic>;
+                    
+                            return Card(
+                              color: Colors.white.withOpacity(0.12,),
+                              elevation: 0,
+                              margin:
+                              const EdgeInsets.only(
+                                bottom: 15,
                               ),
-                            ),
-                            child:
-                            ListTile(
-                              contentPadding:
-                              const EdgeInsets.all(
-                                12,
-                              ),
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder:
-                                        (_) =>
-                                        Bhajan(
-                                          data['hindiName'] ??
-                                              '',
-                                          data['bhajan'] ??
-                                              '',
-                                        ),
-                                  ),
-                                );
-                              },
-                              leading:
-                              ClipRRect(
+                              shape:
+                              RoundedRectangleBorder(
                                 borderRadius:
                                 BorderRadius.circular(
-                                  14,
-                                ),
-                                child:
-                                Image.network(
-                                  data['image'] ??
-                                      '',
-                                  width: 75,
-                                  height: 75,
-                                  fit: BoxFit
-                                      .cover,
-                                  errorBuilder:
-                                      (
-                                      context,
-                                      error,
-                                      stackTrace,
-                                      ) {
-                                    return Container(
-                                      width:
-                                      75,
-                                      height:
-                                      75,
-                                      color:
-                                      Colors.grey,
-                                      child:
-                                      const Icon(
-                                        Icons
-                                            .music_note,
-                                        color:
-                                        Colors.white,
-                                      ),
-                                    );
-                                  },
+                                  20,
                                 ),
                               ),
-
-                              title:
-                              Column(
-                                crossAxisAlignment:
-                                CrossAxisAlignment
-                                    .start,
-                                children: [
-                                  RichText(
-                                    text:
-                                    highlightKeyword(
-                                      data['name'] ??
-                                          '',
-                                      keyword,
-                                    ),
-                                  ),
-
-                                  const SizedBox(
-                                    height:
-                                    5,
-                                  ),
-
-                                  RichText(
-                                    text:
-                                    highlightKeyword(
-                                      data['hindiName'] ??
-                                          '',
-                                      keyword,
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              subtitle:
-                              Padding(
-                                padding:
-                                const EdgeInsets.only(
-                                  top:
-                                  8,
+                              child:
+                              ListTile(
+                                contentPadding:
+                                const EdgeInsets.all(
+                                  12,
                                 ),
-                                child:
-                                RichText(
-                                  text:
-                                  highlightKeyword(
-                                    data['singer'] ??
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) =>
+                                          Bhajan(
+                                            data['hindiName'] ??
+                                                '',
+                                            data['bhajan'] ??
+                                                '',
+                                          ),
+                                    ),
+                                  );
+                                },
+                                leading:
+                                ClipRRect(
+                                  borderRadius:
+                                  BorderRadius.circular(
+                                    14,
+                                  ),
+                                  child:
+                                  Image.network(
+                                    data['image'] ??
                                         '',
-                                    keyword,
+                                    width: 75,
+                                    height: 75,
+                                    fit: BoxFit
+                                        .cover,
+                                    errorBuilder:
+                                        (
+                                        context,
+                                        error,
+                                        stackTrace,
+                                        ) {
+                                      return Container(
+                                        width:
+                                        75,
+                                        height:
+                                        75,
+                                        color:
+                                        Colors.grey,
+                                        child:
+                                        const Icon(
+                                          Icons
+                                              .music_note,
+                                          color:
+                                          Colors.white,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                    
+                                title:
+                                Column(
+                                  crossAxisAlignment:
+                                  CrossAxisAlignment
+                                      .start,
+                                  children: [
+                                    RichText(
+                                      text:
+                                      highlightKeyword(
+                                        data['name'] ??
+                                            '',
+                                        keyword,
+                                      ),
+                                    ),
+                    
+                                    const SizedBox(
+                                      height:
+                                      5,
+                                    ),
+                    
+                                    RichText(
+                                      text:
+                                      highlightKeyword(
+                                        data['hindiName'] ??
+                                            '',
+                                        keyword,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                    
+                                subtitle:
+                                Padding(
+                                  padding:
+                                  const EdgeInsets.only(
+                                    top:
+                                    8,
+                                  ),
+                                  child:
+                                  RichText(
+                                    text:
+                                    highlightKeyword(
+                                      data['singer'] ??
+                                          '',
+                                      keyword,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        }
-
-                        return hasMore
-                            ? const Padding(
-                          padding:
-                          EdgeInsets.all(
-                            20,
-                          ),
-                          child:
-                          Center(
-                            child:
-                            CircularProgressIndicator(),
-                          ),
-                        )
-                            : const SizedBox();
-                      },
+                            );
+                          }
+                    
+                          // return hasMore
+                          //     ? const Padding(
+                          //   padding:
+                          //   EdgeInsets.all(
+                          //     20,
+                          //   ),
+                          //   child:
+                          //   Center(
+                          //     child:
+                          //     CircularProgressIndicator(),
+                          //   ),
+                          // )
+                          //     : const SizedBox();
+                        },
+                      ),
                     ),
                   ),
                 ],

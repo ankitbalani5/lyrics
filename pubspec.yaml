@@ -38,9 +38,10 @@ dependencies:
   firebase_core: ^2.24.2
   cloud_firestore: ^4.14.0
   image_picker:
-  google_mlkit_text_recognition:
+  google_mlkit_text_recognition: ^0.15.1
   firebase_storage:
   path_provider:
+  pull_to_refresh: ^2.0.0
 
 dev_dependencies:
   flutter_test:
